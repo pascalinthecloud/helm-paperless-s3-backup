@@ -21,6 +21,7 @@ helm install paperless-backup paperless-backup paperless-backup/helm-paperless-s
 | `cron`            | `"0 4 * * 0"`       | Cron schedule for backups (UTC) |
 | `image.repository` | `pascaaal/docker-awscli-kubectl-zip` | Backup container image repository |
 | `image.tag`       | `v1.0.7`            | Container image tag |
+| `existingSecret`  | `""`                | Existing Secret with the sensitive settings, see below |
 | `s3.accessKey`    | `""`                | S3 Access Key ID |
 | `s3.secretKey`    | `""`                | S3 Secret Access Key |
 | `s3.bucket`       | `""`                | Target S3 bucket name |
@@ -54,6 +55,19 @@ paperless:
   app: "paperless"
   container_name: "paperless-container"
 ```
+
+## Use an existing Secret
+
+With `existingSecret`, the credentials don't have to be in the Helm values. The Secret must be in the release namespace:
+
+| Key | Required |
+|-----|----------|
+| `AWS_ACCESS_KEY_ID` | yes |
+| `AWS_SECRET_ACCESS_KEY` | yes |
+| `S3_SSE_KEY` | no |
+| `HEALTHCHECK_PING_URL` | no |
+
+`s3.accessKey`, `s3.secretKey`, `s3.sseKey` and `healthcheck.pingUrl` are then ignored. Bucket, endpoint, region and the `paperless` settings still come from the values.
 
 ## Generate encryption key
 ```bash

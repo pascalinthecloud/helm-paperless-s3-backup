@@ -6,6 +6,12 @@ image:
   repository: pascaaal/docker-awscli-kubectl-zip
   tag: v1.0.8
 
+# Optional existing Secret (in the release namespace) with the sensitive settings:
+# AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and optionally S3_SSE_KEY and
+# HEALTHCHECK_PING_URL. When set, s3.accessKey, s3.secretKey, s3.sseKey and
+# healthcheck.pingUrl are ignored.
+existingSecret:
+
 s3:
   accessKey:
   secretKey:
