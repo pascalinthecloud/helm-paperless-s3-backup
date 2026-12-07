@@ -26,6 +26,10 @@ spec:
               envFrom:
                 - secretRef:
                     name: {{ .Release.Name }}-secret
+                {{- with .Values.existingSecret }}
+                - secretRef:
+                    name: {{ . }}
+                {{- end }}
               securityContext:
                 runAsUser: 34
                 seccompProfile:
