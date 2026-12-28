@@ -10,6 +10,9 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
+      {{- with .Values.ttlSecondsAfterFinished }}
+      ttlSecondsAfterFinished: {{ . | int }}
+      {{- end }}
       template:
         metadata:
           name: {{ .Release.Name }}

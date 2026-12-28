@@ -1,6 +1,9 @@
 # Default values for helm-paperless-s3-backup.
 name: helm-paperless-s3-backup
 cron: "0 4 * * 0"
+# Remove finished jobs after this time, so an old failure doesn't keep alerting.
+# Empty = keep them until the history limit of the CronJob.
+ttlSecondsAfterFinished: 259200 # 3 days
 
 image:
   repository: pascaaal/docker-awscli-kubectl-zip
