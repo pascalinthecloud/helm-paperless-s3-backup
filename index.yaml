@@ -3,6 +3,17 @@ entries:
   helm-paperless-s3-backup:
   - apiVersion: v2
     appVersion: 1.0.10
+    created: "2026-12-28T17:29:53.772928382Z"
+    description: A Helm chart for automating Paperless NGX backups to a S3 bucket
+      in Kubernetes with optional encryption.
+    digest: ee5cd47b0ed7cd4e82f6ce01b9d44139563585e75973c10f89f34866681b9c81
+    name: helm-paperless-s3-backup
+    type: application
+    urls:
+    - https://github.com/pascalinthecloud/helm-paperless-s3-backup/releases/download/helm-paperless-s3-backup-0.8.0/helm-paperless-s3-backup-0.8.0.tgz
+    version: 0.8.0
+  - apiVersion: v2
+    appVersion: 1.0.10
     created: "2026-12-19T23:32:56.172594503Z"
     description: A Helm chart for automating Paperless NGX backups to a S3 bucket
       in Kubernetes with optional encryption.
@@ -120,4 +131,4 @@ entries:
     urls:
     - https://github.com/pascalinthecloud/helm-paperless-s3-backup/releases/download/helm-paperless-s3-backup-0.1.0/helm-paperless-s3-backup-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-19T23:32:56.172628413Z"
+generated: "2026-12-28T17:29:53.772992499Z"
