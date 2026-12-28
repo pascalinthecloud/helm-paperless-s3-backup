@@ -19,6 +19,7 @@ helm install paperless-backup paperless-backup paperless-backup/helm-paperless-s
 | Key                | Default Value        | Description |
 |--------------------|---------------------|-------------|
 | `cron`            | `"0 4 * * 0"`       | Cron schedule for backups (UTC) |
+| `ttlSecondsAfterFinished` | `259200` | Remove finished jobs after this many seconds (empty: keep them until the history limit) |
 | `image.repository` | `pascaaal/docker-awscli-kubectl-zip` | Backup container image repository |
 | `image.tag`       | `v1.0.7`            | Container image tag |
 | `existingSecret`  | `""`                | Existing Secret with the sensitive settings, see below |

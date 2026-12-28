@@ -27,6 +27,11 @@ data:
     }
     finish() {
       rc=$?
+      # Don't leave the unencrypted export behind in the Paperless pod
+      if [ "$rc" -ne 0 ] && [ -n "${FILE_NAME:-}" ]; then
+        kubectl exec ${PAPERLESS_POD} --container ${PAPERLESS_CONTAINER_NAME} -- \
+          rm -f /usr/src/paperless/export/${FILE_NAME}.zip || warn "could not remove the export zip"
+      fi
       if [ "$rc" -eq 0 ]; then hc "" "backup uploaded to s3://${S3_BUCKET:-}"
       else hc "/$rc" "backup failed with exit code $rc, see the job logs"; fi
       exit "$rc"
@@ -41,6 +46,9 @@ data:
 
     # Get the paperless pod name & container name
     PAPERLESS_POD=$(kubectl get pod -n $PAPERLESS_NAMESPACE -l app=$PAPERLESS_APP -o jsonpath="{.items[0].metadata.name}")
+
+    # A retry runs in the same pod: remove what a failed attempt left behind
+    rm -rf /mnt/backup/export /mnt/backup/paperless-backup-*.zip
 
     # Set the timestamp and file name
     TIMESTAMP=$(date +%Y-%m-%d_%H-%M-%S)
@@ -61,13 +69,29 @@ data:
         ../export
     
     info "Copy backup zip to this pod..."
-    kubectl cp \
-      --container="${PAPERLESS_CONTAINER_NAME}" \
-      ${PAPERLESS_POD}:../export/${FILE_NAME}.zip \
-      /mnt/backup/${FILE_NAME}.zip
+    # kubectl cp can break off, or end early without an error, so compare the size.
+    # Its own --retries doesn't cover a broken exec stream.
+    ZIP="/mnt/backup/${FILE_NAME}.zip"
+    SIZE=$(kubectl exec ${PAPERLESS_POD} --container ${PAPERLESS_CONTAINER_NAME} -- \
+      stat -c %s /usr/src/paperless/export/${FILE_NAME}.zip)
+    attempt=1
+    until kubectl cp \
+            --container="${PAPERLESS_CONTAINER_NAME}" \
+            ${PAPERLESS_POD}:../export/${FILE_NAME}.zip \
+            "$ZIP" \
+          && [ "$(stat -c %s "$ZIP")" = "$SIZE" ]; do
+      rm -f "$ZIP"
+      if [ "$attempt" -ge 3 ]; then
+        error "Copy failed $attempt times, giving up"
+        exit 1
+      fi
+      warn "Copy attempt $attempt failed or incomplete, trying again"
+      attempt=$((attempt + 1))
+      sleep 10
+    done
 
     info "Unzipping backup file..."
-    7z x /mnt/backup/paperless-backup-*.zip -o/mnt/backup/export/
+    7z x "$ZIP" -o/mnt/backup/export/
 
     info "Uploading backup to S3..."
     CMD="aws s3 sync /mnt/backup/export s3://$S3_BUCKET --endpoint-url $S3_ENDPOINT --region $S3_REGION"
